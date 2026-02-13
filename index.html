@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Galentine's · Brunch clickable + Balloons</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: default;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #ffd9e8 0%, #ffe6f1 40%, #fbc4d5 100%);
+            font-family: 'Segoe UI', 'Quicksand', cursive, system-ui, -apple-system, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            padding: 0.8rem;
+            touch-action: pan-y pinch-zoom;
+        }
+        .balloon-field {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .balloon {
+            position: absolute;
+            bottom: -10vh;
+            width: clamp(60px, 15vw, 90px);
+            height: clamp(80px, 20vw, 120px);
+            background: radial-gradient(circle at 30% 30%, #fff6d0, #ff9eb5);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            box-shadow: inset -6px -8px 8px rgba(0,0,0,0.08), 0 10px 15px rgba(255,80,120,0.2);
+            transform-origin: center bottom;
+            animation: floatUp 14s linear infinite;
+            border: 1px solid rgba(255,255,240,0.5);
+        }
+        .balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 45px;
+            background: linear-gradient(45deg, #aaa8a0, #d4c9b8);
+            border-left: 1px solid #fde3d4;
+        }
+        .balloon::before {
+            content: '🎈';
+            position: absolute;
+            font-size: clamp(20px, 6vw, 28px);
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0.8;
+            filter: drop-shadow(0 4px 2px rgba(0,0,0,0.1));
+            pointer-events: none;
+        }
+        .balloon:nth-child(1) { left: 5%; width: 70px; height: 92px; background: radial-gradient(circle at 30% 30%, #fbe4e1, #fea1b2); animation-duration: 18s; animation-delay: -2s; bottom: -15%; }
+        .balloon:nth-child(2) { left: 15%; width: 95px; height: 115px; background: radial-gradient(circle at 35% 25%, #fce9cf, #fcb1b1); animation-duration: 21s; animation-delay: -5s; }
+        .balloon:nth-child(3) { left: 28%; width: 60px; height: 80px; background: radial-gradient(circle at 20% 20%, #ffd9e4, #da9eb7); animation-duration: 16s; animation-delay: -1s; }
+        .balloon:nth-child(4) { left: 42%; width: 110px; height: 135px; background: radial-gradient(circle at 30% 30%, #fee3d7, #ffb1c0); animation-duration: 24s; animation-delay: -9s; bottom: -20%; }
+        .balloon:nth-child(5) { left: 58%; width: 85px; height: 105px; background: radial-gradient(circle at 30% 20%, #ffe4f3, #eab0d0); animation-duration: 19s; animation-delay: -12s; }
+        .balloon:nth-child(6) { left: 72%; width: 73px; height: 96px; background: radial-gradient(circle at 25% 25%, #fbcfdf, #fe8f9f); animation-duration: 22s; animation-delay: -3s; }
+        .balloon:nth-child(7) { left: 88%; width: 90px; height: 115px; background: radial-gradient(circle at 40% 30%, #f8e7c2, #ffadb9); animation-duration: 17s; animation-delay: -7s; }
+        .balloon:nth-child(8) { left: 95%; width: 68px; height: 88px; background: radial-gradient(circle at 30% 30%, #ffe1d2, #faa6bb); animation-duration: 25s; animation-delay: -4s; }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.9; bottom: -10%; }
+            100% { transform: translateY(-120vh) rotate(6deg); opacity: 0.3; bottom: 110%; }
+        }
+
+        .galentine-box {
+            background: rgba(255, 245, 240, 0.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: min(70px, 15vw) min(70px, 15vw) 50px 50px;
+            box-shadow: 0 20px 35px -10px rgba(220, 80, 120, 0.5), 0 0 0 4px #fff9f2 inset, 0 0 0 8px #ffbfd5 inset;
+            padding: 2rem 1.2rem 2.5rem 1.2rem;
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+            border: 3px solid #ffe2e9;
+            position: relative;
+            z-index: 20;
+            transition: box-shadow 0.2s;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: clamp(2.5rem, 12vw, 4rem);
+            font-weight: 700;
+            color: #c14769;
+            text-shadow: 3px 3px 0 #ffdbe5, 5px 5px 0 rgba(255, 160, 190, 0.5);
+            letter-spacing: -0.5px;
+            margin-bottom: 0.2rem;
+            line-height: 1.1;
+            word-break: break-word;
+        }
+        .sub {
+            font-size: clamp(1.2rem, 6vw, 1.8rem);
+            color: #b34e71;
+            background: #ffe3ee;
+            display: inline-block;
+            padding: 0.3rem 1.5rem;
+            border-radius: 60px;
+            margin-bottom: 1.5rem;
+            border: 3px dotted white;
+            font-weight: 600;
+            box-shadow: 0 4px 0 #efa5b9;
+            transform: rotate(-1deg);
+        }
+        .button-pair {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 1.2rem 1.8rem;
+            margin: 1.5rem 0 0.5rem 0;
+            position: relative;
+            min-height: 130px;
+        }
+        .moving-btn {
+            font-size: clamp(1.6rem, 7vw, 2.2rem);
+            font-weight: bold;
+            padding: 0.8rem 1.2rem;
+            border: none;
+            background: #ffb3c6;
+            color: #76002b;
+            border-radius: 50px 50px 35px 35px;
+            box-shadow: 0 10px 0 #a14f6e, 0 10px 18px #fbc1d2;
+            transition: transform 0.1s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+            will-change: transform;
+            border: 3px solid #ffeef4;
+            letter-spacing: 1px;
+            min-width: 160px;
+            flex: 0 1 auto;
+            cursor: pointer;
+            z-index: 50;
+            transform: translateY(0);
+            font-family: inherit;
+            pointer-events: auto;
+        }
+        #btnNo2 {
+            background: #ffc2a1;
+            box-shadow: 0 10px 0 #b1574b, 0 10px 18px #f7b0a4;
+            color: #5d2a24;
+            cursor: default;
+        }
+        @media (max-width: 450px) {
+            .button-pair {
+                gap: 1rem;
+                flex-direction: column;
+                align-items: center;
+            }
+            .moving-btn {
+                min-width: 200px;
+                width: 80%;
+                font-size: 1.9rem;
+                padding: 0.9rem 0.5rem;
+            }
+        }
+        .heart-message {
+            font-size: clamp(1.3rem, 5vw, 1.9rem);
+            margin: 1.5rem 0 0.5rem 0;
+            color: #c95f7b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem 0.8rem;
+            flex-wrap: wrap;
+        }
+        .heart-message span {
+            background: #fcd1df;
+            padding: 0.2rem 1rem;
+            border-radius: 100px;
+            font-size: clamp(1.1rem, 4.5vw, 1.6rem);
+            border: 2px dashed white;
+        }
+        footer {
+            margin-top: 1.8rem;
+            color: #cc7592;
+            font-size: clamp(1rem, 4vw, 1.3rem);
+            font-weight: 500;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="balloon-field">
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+    </div>
+
+    <div class="galentine-box">
+        <h1>💖 Galentine's 💖</h1>
+        <div class="sub"><span>besties & bubbly</span></div>
+
+        <div class="heart-message">
+            <span>🍸 brunch click karo 🍸</span>
+        </div>
+
+        <div class="button-pair" id="buttonPair">
+            <button class="moving-btn" id="btnNo1">💅 brunch</button>
+            <button class="moving-btn" id="btnNo2">🍾 mimosas</button>
+        </div>
+
+        <footer>
+            ⚡ brunch clickable · mimosas runs ⚡
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            const btn1 = document.getElementById('btnNo1');
+            const btn2 = document.getElementById('btnNo2');
+            const container = document.getElementById('buttonPair');
+
+            if (!btn1 || !btn2 || !container) return;
+
+            // Store offsets
+            let offsetX1 = 0, offsetY1 = 0;
+            let offsetX2 = 0, offsetY2 = 0;
+
+            const MOVE_RANGE = 50;
+            const TOUCH_TRIGGER_DIST = 130;
+
+            // Constrain function
+            function constrainDelta(btn, deltaX, deltaY, containerRect) {
+                const btnRect = btn.getBoundingClientRect();
+                const newLeft = btnRect.left + deltaX;
+                const newRight = newLeft + btnRect.width;
+                const newTop = btnRect.top + deltaY;
+                const newBottom = newTop + btnRect.height;
+
+                let constrainedDeltaX = deltaX;
+                let constrainedDeltaY = deltaY;
+
+                if (newLeft < containerRect.left + 5) {
+                    constrainedDeltaX = (containerRect.left + 5) - btnRect.left;
+                } else if (newRight > containerRect.right - 5) {
+                    constrainedDeltaX = (containerRect.right - 5) - btnRect.right;
+                }
+
+                if (newTop < containerRect.top + 5) {
+                    constrainedDeltaY = (containerRect.top + 5) - btnRect.top;
+                } else if (newBottom > containerRect.bottom - 5) {
+                    constrainedDeltaY = (containerRect.bottom - 5) - btnRect.bottom;
+                }
+                return { deltaX: constrainedDeltaX, deltaY: constrainedDeltaY };
+            }
+
+            // Move function
+            function moveButtonFromPoint(btn, clientX, clientY, currentOffsetX, currentOffsetY, isBtn1) {
+                const btnRect = btn.getBoundingClientRect();
+                const containerRect = container.getBoundingClientRect();
+
+                const btnCenterX = btnRect.left + btnRect.width / 2;
+                const btnCenterY = btnRect.top + btnRect.height / 2;
+
+                const awayX = btnCenterX - clientX;
+                const awayY = btnCenterY - clientY;
+                const dist = Math.hypot(awayX, awayY);
+
+                // Sirf move karo agar trigger distance ke andar ho
+                if (dist < TOUCH_TRIGGER_DIST) {
+                    let strength = Math.min(1.2, 45 / Math.max(dist, 15));
+                    let moveX = awayX * strength;
+                    let moveY = awayY * strength;
+
+                    let moveMagnitude = Math.hypot(moveX, moveY);
+                    if (moveMagnitude > MOVE_RANGE) {
+                        moveX = (moveX / moveMagnitude) * MOVE_RANGE;
+                        moveY = (moveY / moveMagnitude) * MOVE_RANGE;
+                    }
+
+                    const smooth = 0.4;
+                    let newOffsetX = currentOffsetX * (1 - smooth) + moveX * smooth;
+                    let newOffsetY = currentOffsetY * (1 - smooth) + moveY * smooth;
+
+                    const constrained = constrainDelta(btn, 
+                                                        newOffsetX - currentOffsetX, 
+                                                        newOffsetY - currentOffsetY, 
+                                                        containerRect);
+                    newOffsetX = currentOffsetX + constrained.deltaX;
+                    newOffsetY = currentOffsetY + constrained.deltaY;
+
+                    btn.style.transform = `translate(${newOffsetX}px, ${newOffsetY}px)`;
+
+                    if (isBtn1) {
+                        offsetX1 = newOffsetX;
+                        offsetY1 = newOffsetY;
+                    } else {
+                        offsetX2 = newOffsetX;
+                        offsetY2 = newOffsetY;
+                    }
+                } else {
+                    // Wapas zero par aao
+                    if (Math.abs(currentOffsetX) > 0.1 || Math.abs(currentOffsetY) > 0.1) {
+                        const returnSpeed = 0.1;
+                        const newOffsetX = currentOffsetX * (1 - returnSpeed);
+                        const newOffsetY = currentOffsetY * (1 - returnSpeed);
+                        btn.style.transform = `translate(${newOffsetX}px, ${newOffsetY}px)`;
+                        
+                        if (isBtn1) {
+                            offsetX1 = newOffsetX;
+                            offsetY1 = newOffsetY;
+                        } else {
+                            offsetX2 = newOffsetX;
+                            offsetY2 = newOffsetY;
+                        }
+                    }
+                }
+            }
+
+            // Event handlers
+            function onMouseMove(e) {
+                moveButtonFromPoint(btn1, e.clientX, e.clientY, offsetX1, offsetY1, true);
+                moveButtonFromPoint(btn2, e.clientX, e.clientY, offsetX2, offsetY2, false);
+            }
+
+            function onTouchMove(e) {
+                if (e.touches.length > 0) {
+                    const touch = e.touches[0];
+                    moveButtonFromPoint(btn1, touch.clientX, touch.clientY, offsetX1, offsetY1, true);
+                    moveButtonFromPoint(btn2, touch.clientX, touch.clientY, offsetX2, offsetY2, false);
+                }
+            }
+
+            // Add move listeners
+            container.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mousemove', onMouseMove);
+            container.addEventListener('touchmove', onTouchMove, { passive: false });
+            document.addEventListener('touchmove', onTouchMove, { passive: false });
+
+            // ----- CLICK HANDLING -----
+            
+            // Brunch button click (balloon burst)
+            btn1.addEventListener('click', function(e) {
+                console.log('Brunch clicked!');
+                createBalloonBurst();
+            });
+
+            // Mimosas button - unclickable
+            btn2.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('Mimosas cannot be clicked!');
+                return false;
+            });
+
+            btn2.addEventListener('mousedown', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            });
+
+            btn2.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            });
+
+            // Balloon burst function
+            function createBalloonBurst() {
+                const balloonField = document.querySelector('.balloon-field');
+                
+                for (let i = 0; i < 15; i++) {
+                    setTimeout(() => {
+                        const newBalloon = document.createElement('div');
+                        newBalloon.className = 'balloon';
+                        
+                        newBalloon.style.left = Math.random() * 90 + 5 + '%';
+                        
+                        const colors = [
+                            'radial-gradient(circle at 30% 30%, #ffb3c6, #ff6b8b)',
+                            'radial-gradient(circle at 30% 30%, #fbe4e1, #fea1b2)',
+                            'radial-gradient(circle at 30% 30%, #fce9cf, #fcb1b1)',
+                            'radial-gradient(circle at 30% 30%, #ffd9e4, #da9eb7)',
+                            'radial-gradient(circle at 30% 30%, #ffe4f3, #eab0d0)'
+                        ];
+                        newBalloon.style.background = colors[Math.floor(Math.random() * colors.length)];
+                        
+                        newBalloon.style.width = (50 + Math.random() * 60) + 'px';
+                        newBalloon.style.height = (70 + Math.random() * 60) + 'px';
+                        
+                        newBalloon.style.animationDuration = (1 + Math.random() * 3) + 's';
+                        newBalloon.style.bottom = '-5%';
+                        
+                        balloonField.appendChild(newBalloon);
+                        
+                        setTimeout(() => {
+                            if (newBalloon.parentNode) {
+                                newBalloon.remove();
+                            }
+                        }, 3000);
+                    }, i * 50); // Thoda delay de kar balloons aayenge
+                }
+            }
+
+            // Reset on resize
+            window.addEventListener('resize', function() {
+                btn1.style.transform = 'translate(0px, 0px)';
+                btn2.style.transform = 'translate(0px, 0px)';
+                offsetX1 = 0; offsetY1 = 0;
+                offsetX2 = 0; offsetY2 = 0;
+            });
+        })();
+    </script>
+</body>
+</html>
